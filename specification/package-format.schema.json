@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sigillum single transaction proof v1",
+  "description": "Verify decoded signatures, exact bytes, ordered child links and proof path separately. JSON Schema engines may treat contentSchema as an annotation.",
+  "type": "object",
+  "required": [
+    "format",
+    "header",
+    "signature",
+    "transaction",
+    "index",
+    "proof"
+  ],
+  "properties": {
+    "format": {
+      "const": "sigillum.seal/1"
+    },
+    "header": {
+      "type": "string",
+      "minLength": 4,
+      "contentEncoding": "base64",
+      "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+      "contentMediaType": "application/json",
+      "contentSchema": {
+        "$ref": "#/$defs/header"
+      }
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 4,
+      "contentEncoding": "base64",
+      "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+    },
+    "transaction": {
+      "type": "string",
+      "minLength": 4,
+      "contentEncoding": "base64",
+      "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+      "contentMediaType": "application/json",
+      "contentSchema": {
+        "$ref": "#/$defs/transaction"
+      }
+    },
+    "index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999999
+    },
+    "proof": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/digest"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}$",
+      "not": {
+        "const": "00000000-0000-0000-0000-000000000000"
+      }
+    },
+    "instant": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "positiveLong": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "header": {
+      "type": "object",
+      "required": [
+        "format",
+        "algorithm",
+        "keyId",
+        "institutionId",
+        "environmentId",
+        "applicationId",
+        "archiveId",
+        "sequence",
+        "slot",
+        "sealedAt",
+        "count",
+        "root",
+        "previous",
+        "inventoryHash",
+        "archiveHash"
+      ],
+      "properties": {
+        "format": {
+          "const": "sigillum.batch/1"
+        },
+        "algorithm": {
+          "const": "ES256"
+        },
+        "keyId": {
+          "$ref": "#/$defs/digest"
+        },
+        "institutionId": {
+          "$ref": "#/$defs/id"
+        },
+        "environmentId": {
+          "$ref": "#/$defs/id"
+        },
+        "applicationId": {
+          "$ref": "#/$defs/id"
+        },
+        "archiveId": {
+          "$ref": "#/$defs/id"
+        },
+        "sequence": {
+          "$ref": "#/$defs/positiveLong"
+        },
+        "slot": {
+          "$ref": "#/$defs/instant"
+        },
+        "sealedAt": {
+          "$ref": "#/$defs/instant"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "root": {
+          "$ref": "#/$defs/digest"
+        },
+        "previous": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inventoryHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "archiveHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "kind": {
+          "const": "data"
+        },
+        "institution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "environment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "application": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rawBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "transaction": {
+      "type": "object",
+      "required": [
+        "format",
+        "id",
+        "number",
+        "applicationId",
+        "traceId",
+        "startedAt",
+        "limited",
+        "steps"
+      ],
+      "properties": {
+        "format": {
+          "const": "sigillum.transaction/1"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "number": {
+          "$ref": "#/$defs/positiveLong"
+        },
+        "applicationId": {
+          "$ref": "#/$defs/id"
+        },
+        "traceId": {
+          "$ref": "#/$defs/id"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/instant"
+        },
+        "limited": {
+          "type": "boolean"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "step": {
+      "type": "object",
+      "required": [
+        "applicationId",
+        "transactionId",
+        "traceId",
+        "stepId",
+        "parentStepId",
+        "startedAt",
+        "stepPath",
+        "childStepIds"
+      ],
+      "properties": {
+        "applicationId": {
+          "$ref": "#/$defs/id"
+        },
+        "transactionId": {
+          "$ref": "#/$defs/id"
+        },
+        "traceId": {
+          "$ref": "#/$defs/id"
+        },
+        "stepId": {
+          "$ref": "#/$defs/id"
+        },
+        "parentStepId": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "startedAt": {
+          "$ref": "#/$defs/instant"
+        },
+        "stepPath": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          }
+        },
+        "childStepIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

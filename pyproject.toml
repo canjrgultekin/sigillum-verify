@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sigillum-verify"
+version = "1.0.0"
+description = "Offline reference implementation for Sigillum single-transaction seals"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{name = "Sigillum Bilgi Teknolojileri"}]
+dependencies = ["cryptography>=46"]
+
+[project.scripts]
+sigillum-verify-ref = "sigillum_verify.__main__:main"
+
+[tool.setuptools]
+packages = ["sigillum_verify"]
